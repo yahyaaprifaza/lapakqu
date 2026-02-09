@@ -1,0 +1,16 @@
+{
+  "name": "pg-saweria",
+  "version": "1.0.0",
+  "main": "doc create n check.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "qris-saweria": "^1.0.2"
+  }
+}

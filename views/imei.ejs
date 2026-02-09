@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Unlock IMEI</title>
+    <link rel="stylesheet" href="/css/style-imei.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="logo">LapakQu<span> Service</span></div>
+
+      <div class="user-box" id="userBox">
+        <div class="avatar" id="avatar" data-name="<%= user.name %>"></div>
+
+        <div class="dropdown">
+          <p class="item title">Profil / Setting</p>
+          <div class="divider"></div>
+          <a href="imei/orders" class="item">Riwayat transaksi<br></a>
+          <a href="imei/orders" class="item">Status Pesanan/imei</a>
+          <div class="divider"></div>
+          <a href="/logout" class="item logout">Logout</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="welcome-box">
+      <h1>Selamat Datang, <span class="username"><%= user.name %></span></h1>
+      <p>Di Web layanan kami</p>
+    </div>
+
+<div class="imei-box">
+  <form class="imei-form" method="POST" action="/imei/confirm">
+
+    <div class="info-box">
+      <b>FORM UNBLOCK IMEI (KHUSUS IPHONE)</b>
+      <p>
+        Harap Dibaca Terlebih dahulu<br />
+        unblock ini hanya berlaku 3 BULAN saja, sebelum klik KONFIRMASI harap
+        periksa kembali dan pastikan sudah benar
+      </p>
+    </div>
+
+    <div class="form-group">
+      <input
+        type="number"
+        name="imei"
+        placeholder="Masukkan nomor IMEI"
+        required
+      />
+      <small>*cara melihat nomor imei <a href="#">klik disini</a></small>
+    </div>
+
+    <div class="form-group">
+      <input
+        type="text"
+        name="firmware"
+        placeholder="Masukkan nomor firmware modem"
+        required
+      />
+      <small
+        >*cara melihat nomor firmware modem <a href="#">klik disini</a></small
+      >
+    </div>
+
+    <div class="form-group">
+      <input
+        type="text"
+        name="promo"
+        placeholder="Kode Promo (kosongkan jika tidak punya)"
+      />
+    </div>
+
+    <h3 class="pay-title">Pilih Metode Pembayaran</h3>
+
+    <div class="payment-methods">
+      <!-- AKTIF -->
+      <label class="pay-item active">
+        <input type="radio" name="payment" value="QRIS" checked hidden />
+        QRIS
+      </label>
+
+      <!-- NON AKTIF -->
+      <div class="pay-item disabled">DANA</div>
+      <div class="pay-item disabled">GOPAY</div>
+      <div class="pay-item disabled">SHOPEEPAY</div>
+    </div>
+
+    <div class="total-box">
+      Harga : <b>Rp 250.000</b>
+    </div>
+
+    <button class="submit-btn">Konfirmasi</button>
+  </form>
+</div>
+
+  </body>
+  <script>
+    const userBox = document.getElementById("userBox");
+
+    userBox.addEventListener("click", (e) => {
+      e.stopPropagation();
+      userBox.classList.toggle("active");
+    });
+
+    document.addEventListener("click", () => {
+      userBox.classList.remove("active");
+    });
+  </script>
+  <script>
+    const avatar = document.getElementById("avatar");
+    const name = avatar.dataset.name || "";
+
+    if (name) {
+      const initials = name
+        .split(" ")
+        .map((w) => w[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase();
+
+      avatar.textContent = initials;
+
+      // warna otomatis berdasarkan nama
+      const colors = ["#6366f1", "#22c55e", "#ec4899", "#f97316", "#0ea5e9"];
+      avatar.style.background = colors[name.length % colors.length];
+    }
+  </script>
+</html>

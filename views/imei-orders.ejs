@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<title>Status Pesanan IMEI</title>
+<link rel="stylesheet" href="/css/style-imei.css" />
+</head>
+<body>
+
+
+<nav class="navbar">
+      <div class="logo">LapakQu<span> Service</span></div>
+
+      <div class="user-box" id="userBox">
+        <div class="avatar"><%= user.name[0].toUpperCase() %></div>
+        <div class="dropdown">
+          <p class="item title">Profil / Setting</p>
+          <div class="divider"></div>
+          <p class="item">Riwayat Transaksi</p>
+          <p class="item">Status Pesanan/imei</p>
+          <div class="divider"></div>
+          <a href="/logout" class="item logout">Logout</a>
+        </div>
+      </div>
+    </nav>
+
+<div class="container">
+<h1>Status Pesanan IMEI</h1>
+<p>Pantau status pesanan IMEI Anda secara realtime</p>
+
+
+<% if (!orders.length) { %>
+<div class="empty">Belum ada pesanan IMEI</div>
+<% } else { %>
+<table class="order-table">
+<thead>
+<tr>
+<th>ID TRANSAKSI</th>
+<th>IMEI</th>
+<th>Firmware</th>
+<th>Tanggal</th>
+<th>Total</th>
+<th>Status</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<% orders.forEach(o => { %>
+<tr>
+<td><%= o.id %></td>
+<td><%= o.imei %></td>
+<td><%= o.firmware %></td>
+<td><%= new Date(o.created_at).toLocaleString("id-ID") %></td>
+<td>
+  Rp <%= Number(o.total_paid || o.amount || 0).toLocaleString("id-ID") %>
+</td>
+<td>
+<span class="status-badge status-<%= o.status.replace('_','-') %>">
+<%= o.status.replace('_',' ') %>
+</span>
+</td>
+<td>
+<a href="/imei/trx/<%= o.id %>" class="btn">Detail</a>
+</td>
+</tr>
+<% }) %>
+</tbody>
+</table>
+<% } %>
+</div>
+
+
+</body>
+</html>

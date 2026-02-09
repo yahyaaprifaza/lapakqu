@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Pembayaran IMEI</title>
+    <link rel="stylesheet" href="/css/style-imei.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .trx-wrapper {
+        max-width: 1100px;
+        margin: 40px auto;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+
+      .trx-info,
+      .trx-payment {
+        background: #020617;
+        border: 1px solid #1f2937;
+        border-radius: 18px;
+        padding: 24px;
+      }
+
+      .trx-info h2,
+      .trx-payment h2 {
+        color: #f9fafb;
+        font-size: 20px;
+        margin-bottom: 18px;
+      }
+
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 14px;
+      }
+
+      .info-row span {
+        color: #9ca3af;
+      }
+
+      .info-row b {
+        color: #e5e7eb;
+      }
+
+      .price-box {
+        margin-top: 20px;
+        padding: 14px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        font-weight: 600;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .qr-box {
+        display: flex;
+        justify-content: center;
+        margin: 20px 0;
+      }
+
+      .qr-box img {
+        background: white;
+        padding: 10px;
+        border-radius: 14px;
+      }
+
+      .countdown {
+        text-align: center;
+        font-size: 15px;
+        color: #facc15;
+        margin-bottom: 10px;
+      }
+
+      .payment-status {
+        text-align: center;
+        padding: 12px;
+        border-radius: 12px;
+        font-weight: 500;
+      }
+
+      .payment-status.waiting {
+        background: rgba(99, 102, 241, 0.15);
+        color: #a5b4fc;
+      }
+
+      .payment-status.success {
+        background: rgba(34, 197, 94, 0.15);
+        color: #4ade80;
+      }
+
+      .expired {
+        text-align: center;
+        margin-top: 16px;
+      }
+
+      .expired p {
+        color: #f87171;
+        margin-bottom: 10px;
+      }
+
+      .retry-btn {
+        display: inline-block;
+        padding: 10px 16px;
+        border-radius: 10px;
+        background: #6366f1;
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+      }
+      .hidden {
+        display: none;
+      }
+      .status-badge {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .status-waiting-payment {
+        background: rgba(156, 163, 175, 0.15);
+        color: #9ca3af;
+      }
+
+      .status-process {
+        background: rgba(59, 130, 246, 0.15);
+        color: #60a5fa;
+      }
+
+      .status-success,
+      .status-done {
+        background: rgba(34, 197, 94, 0.15);
+        color: #4ade80;
+      }
+
+      .status-expired {
+        background: rgba(239, 68, 68, 0.15);
+        color: #f87171;
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 768px) {
+        .trx-wrapper {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="logo">LapakQu<span> Service</span></div>
+
+      <div class="user-box" id="userBox">
+        <div class="avatar"><%= order.name[0].toUpperCase() %></div>
+        <div class="dropdown">
+          <p class="item title">Profil / Setting</p>
+          <div class="divider"></div>
+          <p class="item">Riwayat Transaksi</p>
+          <p class="item">Status Pesanan/imei</p>
+          <div class="divider"></div>
+          <a href="/logout" class="item logout">Logout</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <div class="trx-wrapper">
+      <!-- INFO ORDER -->
+      <div class="trx-info">
+        <h2>Detail Pesanan</h2>
+
+        <div class="info-row">
+          <span>ID Transaksi</span>
+          <b><%= order.id %></b>
+        </div>
+
+        <div class="info-row">
+          <span>IMEI</span>
+          <b><%= order.imei %></b>
+        </div>
+
+        <div class="info-row">
+          <span>Firmware</span>
+          <b><%= order.firmware %></b>
+        </div>
+
+        <div class="info-row">
+          <span>Status</span>
+          <b
+            id="orderStatus"
+            class="status-badge status-<%= order.status.replace('_','-') %>"
+          >
+            <%= order.status.replace("_", " ") %>
+          </b>
+        </div>
+
+        <div class="info-row">
+          <span>Harga</span>
+          <b>Rp <%= order.amount.toLocaleString("id-ID") %></b>
+        </div>
+
+        <div class="info-row">
+          <span>Biaya Layanan</span>
+          <b> Rp <%= (order.service_fee || 0).toLocaleString("id-ID") %> </b>
+        </div>
+
+        <div class="price-box">
+          Total Pembayaran
+          <span>
+            Rp <%= (order.total_paid || order.amount).toLocaleString("id-ID") %>
+          </span>
+        </div>
+      </div>
+      <!-- PAYMENT -->
+      <div class="trx-payment">
+        <% if (order.status === "waiting_payment") { %>
+
+        <h2>Scan QRIS</h2>
+
+        <div class="qr-box">
+          <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=<%= encodeURIComponent(order.qr_string) %>"
+            alt="QRIS"
+          />
+        </div>
+
+        <div class="countdown">
+          <span id="countdown"></span>
+        </div>
+
+        <div class="payment-status waiting" id="paymentStatus">
+          Menunggu pembayaran...
+        </div>
+
+        <div class="expired hidden" id="expiredBox">
+          <p>❌ Pembayaran telah kedaluwarsa</p>
+          <a href="/imei" class="retry-btn">Pesan Ulang</a>
+        </div>
+
+        <% } else { %>
+
+        <div class="payment-status success">
+          ✅ Pembayaran diterima, pesanan diproses <br><br> silahkan cek di bagian status (jika sudah menjadi succes/done maka proses unblock imei sudah selesai) atau bisa cek di STATUS PESANAN atau akan di kabari oleh admin lewat whatsapp
+        </div>
+
+        <% } %>
+      </div>
+    </div>
+    <div
+      style="
+        max-width: 1100px;
+        margin: 20px auto;
+        padding: 14px 20px;
+        color: #9ca3af;
+        font-size: 13px;
+        text-align: center;
+      "
+    >
+      ℹ️ Silakan cek status pesanan Anda di menu
+      <b>Riwayat Pesanan / IMEI</b> untuk mengetahui progres terbaru.
+    </div>
+
+    <script>
+      const userBox = document.getElementById("userBox");
+      userBox.addEventListener("click", (e) => {
+        e.stopPropagation();
+        userBox.classList.toggle("active");
+      });
+      document.addEventListener("click", () => {
+        userBox.classList.remove("active");
+      });
+    </script>
+    <script>
+      const orderStatus = "<%= order.status %>";
+      const orderId = "<%= order.id %>";
+
+      if (orderStatus !== "waiting_payment") {
+        // ⛔ SUDAH BAYAR / EXPIRED → STOP SEMUA
+        console.log("Order finished, no countdown & polling");
+      } else {
+        const expiredAt = Number(<%= order.expired_at %>);
+        const countdownEl = document.getElementById("countdown");
+        const paymentStatus = document.getElementById("paymentStatus");
+        const expiredBox = document.getElementById("expiredBox");
+
+        /* ================= COUNTDOWN ================= */
+        const timer = setInterval(() => {
+          const diff = expiredAt - Date.now();
+
+          if (diff <= 0) {
+            clearInterval(timer);
+            clearInterval(polling);
+            location.reload();
+            return;
+          }
+
+          const m = Math.floor(diff / 60000);
+          const s = Math.floor((diff % 60000) / 1000);
+
+          countdownEl.innerText =
+            `⏳ Sisa waktu ${m}:${s.toString().padStart(2, "0")}`;
+        }, 1000);
+
+        /* ================= POLLING ================= */
+        const polling = setInterval(async () => {
+          try {
+            const res = await fetch(`/imei/trx/${orderId}/check`);
+            const data = await res.json();
+
+            if (data.status === "process") {
+              clearInterval(timer);
+              clearInterval(polling);
+              location.reload();
+            }
+
+            if (data.status === "expired") {
+              clearInterval(timer);
+              clearInterval(polling);
+              location.reload();
+            }
+          } catch (err) {
+            console.error("Polling error:", err);
+          }
+        }, 5000);
+      }
+    </script>
+  </body>
+</html>
