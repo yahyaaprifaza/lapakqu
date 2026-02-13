@@ -15,7 +15,6 @@ const FileStoreSession = FileStore(session);
 const app = express();
 const claimedCanva = [];
 
-// middleware penting
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
@@ -24,7 +23,7 @@ app.use(
   session({
     store: new FileStoreSession({
       path: "./sessions",
-      ttl: 60 * 60 * 24 * 30, // 30 hari (detik)
+      ttl: 60 * 60 * 24 * 30,
       retries: 0
     }),
     secret: "rahasia-ini-bebas",

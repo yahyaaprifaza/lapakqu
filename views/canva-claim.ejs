@@ -16,23 +16,23 @@
   </p>
 
   <div class="info-box">
-    Kamu hanya perlu isi nama panggilan. Akses Canva Pro akan dikirim nanti.
+    Kamu hanya perlu isi nama panggilan. Tombol Klaim Akses Canva Pro akan terbuka.
   </div>
 
   <form action="/canva/claim" method="POST">
     <div class="form-group">
       <input 
-        type="text" 
-        name="nickname" 
-        id="nickname"
-        placeholder="Masukkan nama panggilan..."
-        required
-      />
-    </div>
+  type="text" 
+  name="nickname" 
+  id="nickname"
+  placeholder="Minimal 3 huruf, hanya A–Z..."
+  required
+/>
 
-    <button type="submit" id="claimBtn" class="submit-btn" disabled>
-      Klaim Sekarang
-    </button>
+    </div><button type="submit" id="claimBtn" class="submit-btn" disabled>
+  Klaim Sekarang
+</button>
+
   </form>
 
   <!-- Counter biar gak biasa -->
@@ -41,34 +41,52 @@
   </div>
 
   <!-- S&K -->
-  <div class="snk">
-    <h4>Syarat & Ketentuan:</h4>
-    <ol>
-      <li>1 orang hanya boleh klaim 1 kali.</li>
-      <li>Gunakan email aktif saat nanti diinvite.</li>
-      <li>Akses dikirim maksimal H+3 setelah event.</li>
-      <li>Panitia berhak membatalkan jika data tidak valid.</li>
-      <li>Pastikan cek Inbox & Spam.</li>
-    </ol>
-  </div>
+<div class="snk">
+  <h4>Syarat & Ketentuan:</h4>
+  <ol>
+    <li>1 orang hanya boleh klaim 1 kali.</li>
+    <li>Gunakan email aktif saat nanti join.</li>
+    <li>
+      Klik link otomatis join (jika sudah login Canva)  
+      dan login terlebih dahulu jika belum.
+    </li>
+    <li>
+      Wajib backup desain untuk antisipasi akun kamu / penyelenggara
+      terkena suspend atau error lainnya.
+    </li>
+    <li>
+      Tutorial backup desain:
+      <a
+        href="https://www.instagram.com/reel/DUio_qekquX/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA=="
+        target="_blank"
+        rel="noopener noreferrer"
+        style="color:#3b82f6; font-weight:600; text-decoration:underline;"
+      >
+        klik di sini
+      </a>
+    </li>
+  </ol>
+</div>
 
-  <!-- List klaim (versi modern) -->
-  <div class="claimed-list">
-    <h4>🎉 Yang sudah klaim</h4>
+<!-- List klaim (kotak scroll max 7) -->
+<div class="claimed-list">
+  <h4>🎉 Yang sudah klaim</h4>
 
+  <div class="claim-scroll-box">
     <% if (claimedCanva.length === 0) { %>
       <div class="claim-item">Belum ada yang klaim.</div>
     <% } %>
 
     <% claimedCanva.forEach(user => { %>
       <div class="claim-item">
-        <strong><%= user.name %></strong>
+        <strong><%= user.censoredName %></strong>
         <div style="font-size:12px; color:#9ca3af;">
           <%= user.time %>
         </div>
       </div>
     <% }) %>
   </div>
+</div>
 
   <div class="footer">
     YahyaDev &copy; 2024. All rights reserved.
@@ -79,11 +97,25 @@
 <script>
   const input = document.getElementById("nickname");
   const btn = document.getElementById("claimBtn");
+  const form = document.querySelector("form");
+
+  function isValidName(name) {
+    const regex = /^[A-Za-z]+$/;
+    return name.length >= 3 && regex.test(name);
+  }
 
   input.addEventListener("input", () => {
-    btn.disabled = input.value.trim() === "";
+    const value = input.value.trim();
+    btn.disabled = !isValidName(value);
+  });
+
+  // 🔥 Saat form benar-benar dikirim (submit)
+  form.addEventListener("submit", () => {
+    btn.innerText = "Mengalihkan ke Canva...";
+    btn.disabled = true;
   });
 </script>
+
 
 </body>
 
